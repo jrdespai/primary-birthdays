@@ -6,7 +6,7 @@ Local Python tool that generates a birthday report for Primary children and thei
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.9+ (3.10 or newer is fine; the python.org macOS installer of 3.9 also works)
 - Google Chrome (for Selenium login)
 - LCR/Member Tools access as Primary presidency, secretary, or ward clerk
 
@@ -81,7 +81,16 @@ Class labels in LCR are recognized with small naming differences (`Sunbeam` or `
 
 ## Troubleshooting
 
-- **Login fails / MFA**: Church Account 2FA may require a visible browser session. Try running with a non-headless Chrome (see lcr-api-2 docs) or update lcr-api-2.
+- **Login fails / empty Selenium `Message:`**: Church Account sign-in is the Okta widget at `id.churchofjesuschrist.org`. The username field is `input[name='identifier']` and, in current Chrome, its autocomplete value is `username webauthn` rather than exactly `username`. A failed headless attempt opens a visible Chrome window so you can finish the prompt, including a verification code. To show that window immediately, set `LCR_HEADLESS=0` in `.env` or run:
+
+  ```bash
+  LCR_HEADLESS=0 python3 main.py --next-year --output-dir output/next-year
+  ```
+
+  The window is a separate Chrome profile, not your already-open browser. The error names the sign-in step and the fields it looked for. `lcr-api-2` 0.10.0 is still the latest package and does not include this login fix; upgrading it alone will not change the sign-in selectors.
+
+- **`NotOpenSSLWarning` / LibreSSL 2.8.3**: That warning comes from urllib3 when Python was built against LibreSSL (the usual python.org macOS installer). It is printed at import time and is not the sign-in failure. Chrome performs the login. You can ignore the warning. If a later HTTPS call fails with an SSL error, recreate the virtualenv with Homebrew Python (`brew install python@3.12`), which is linked to OpenSSL.
+
 - **ChromeDriver errors**: The tool auto-configures Chrome on macOS via Selenium Manager. If issues persist, set `CHROME_BIN` in `.env` (see `.env.example`). You do not need to install chromedriver manually on most Macs.
 - **ChromeDriver errors (legacy)**: `rm -rf ~/.wdm/drivers/chromedriver` and reinstall, or set `CHROMEDRIVER_PATH`.
 - **Empty Primary roster**: Confirm your calling grants Primary organization access in Member Tools.

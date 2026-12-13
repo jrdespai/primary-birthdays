@@ -6,9 +6,18 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import warnings
 from pathlib import Path
 
+# Must run before urllib3 is imported (via lcr / requests). See auth.py.
+warnings.filterwarnings(
+    "ignore",
+    message=r"urllib3 v2 only supports OpenSSL",
+)
+
 from primary_birthdays.auth import LcrConfigError, lcr_session
+from primary_birthdays.compat import python_requirement_message
+from primary_birthdays.login import exception_text
 from primary_birthdays.export_csv import export_csv
 from primary_birthdays.export_html import export_html
 from primary_birthdays.fetch import fetch_members_and_org_map, fetch_members_with_callings
@@ -78,6 +87,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    problem = python_requirement_message()
+    if problem:
+        print(problem, file=sys.stderr)
+        return 1
+
     args = parse_args()
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
@@ -138,7 +152,7 @@ def main() -> int:
         logging.error("%s", exc)
         return 1
     except Exception as exc:
-        logging.error("Failed to generate report: %s", exc)
+        logging.error("Failed to generate report: %s", exception_text(exc))
         if args.verbose:
             raise
         return 1

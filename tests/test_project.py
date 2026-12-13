@@ -1,5 +1,7 @@
 """Projection tests. Fake children only — no LCR credentials or membership data."""
 
+from __future__ import annotations
+
 from datetime import date
 
 import pytest
