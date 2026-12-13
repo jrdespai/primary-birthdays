@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Primary Birthday Report</title>
+  <title>{{ title }}</title>
   <style>
     @page {
       size: landscape;
@@ -56,6 +56,13 @@
       white-space: nowrap;
     }
 
+    .subtitle {
+      margin: -0.06in 0 0.12in;
+      color: var(--muted);
+      font-size: 8pt;
+      line-height: 1.3;
+    }
+
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -63,6 +70,10 @@
       gap: 0.12in 0.14in;
       height: calc(100vh - 0.9in);
       min-height: 6.5in;
+    }
+
+    body:has(.subtitle) .calendar-grid {
+      height: calc(100vh - 1.15in);
     }
 
     .month-block {
@@ -140,6 +151,10 @@
         height: calc(100vh - 0.55in);
       }
 
+      body:has(.subtitle) .calendar-grid {
+        height: calc(100vh - 0.8in);
+      }
+
       .month-block,
       .calendar-grid {
         break-inside: avoid;
@@ -171,9 +186,12 @@
   <p class="print-hint">Print tip: choose Landscape orientation and disable headers/footers for a clean single-page layout.</p>
 
   <header>
-    <h1>Primary Birthday Report</h1>
+    <h1>{{ title }}</h1>
     <p class="meta">{{ generated_on }} · {{ report.totals.all }} birthdays ({{ report.totals.children }} children, {{ report.totals.leaders }} leaders)</p>
   </header>
+  {% if subtitle %}
+  <p class="subtitle">{{ subtitle }}</p>
+  {% endif %}
 
   {% if report.flat_rows %}
     <div class="calendar-grid">

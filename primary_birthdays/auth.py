@@ -3,8 +3,17 @@
 from __future__ import annotations
 
 import os
+import warnings
 from contextlib import contextmanager
 from typing import Iterator
+
+# urllib3 2 warns on the python.org macOS installer, whose ssl module is
+# linked to LibreSSL 2.8.3. The warning is printed at import, before login,
+# and is not the Selenium failure. Church Account sign-in uses Chrome.
+warnings.filterwarnings(
+    "ignore",
+    message=r"urllib3 v2 only supports OpenSSL",
+)
 
 from dotenv import load_dotenv
 

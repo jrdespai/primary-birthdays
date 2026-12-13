@@ -6,6 +6,10 @@ import re
 from typing import Any
 
 # Typical Primary class progression for display ordering.
+# A class number is the age the child turns during the calendar year:
+# Sunbeams turn 3, CTR 4–7, Valiant 8–11. Valiant 12 is legacy (children
+# now leave Primary in the year they turn 12). Next-year projection uses
+# birth year rather than shifting these labels; see primary_birthdays/project.py.
 CLASS_ORDER = [
     "nursery",
     "sunbeams",
@@ -111,6 +115,61 @@ def _birthday_fields(member: dict[str, Any]) -> tuple[str, str]:
                     mmdd = f"{parts[0].zfill(2)}{parts[1].zfill(2)}"
 
     return display, mmdd
+
+
+_BIRTH_YEAR_KEYS = (
+    "birth_year",
+    "birthDateSort",
+    "birthDaySort",
+    "birthDate",
+    "birthDateDisplay",
+    "birthDateFormatted",
+    "birthday",
+)
+
+
+def parse_birth_year(source: Any) -> int | None:
+    """Return a birth year from an LCR member or a report row, if one is present."""
+    if isinstance(source, dict):
+        for key in _BIRTH_YEAR_KEYS:
+            year = _year_in_text(source.get(key))
+            if year is not None:
+                return year
+        return None
+    return _year_in_text(source)
+
+
+def _year_in_text(raw: Any) -> int | None:
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return raw if 1900 <= raw <= 2200 else None
+    text = str(raw).strip()
+    if not text:
+        return None
+
+    iso = re.fullmatch(r"(\d{4})-\d{2}-\d{2}", text)
+    if iso:
+        return _plausible_year(int(iso.group(1)))
+
+    compact = re.fullmatch(r"(\d{4})(\d{2})(\d{2})", text)
+    if compact:
+        year = int(compact.group(1))
+        month = int(compact.group(2))
+        day = int(compact.group(3))
+        if 1 <= month <= 12 and 1 <= day <= 31:
+            return _plausible_year(year)
+
+    found = re.search(r"\b((?:19|20)\d{2})\b", text)
+    if found:
+        return int(found.group(1))
+    return None
+
+
+def _plausible_year(year: int) -> int | None:
+    if 1900 <= year <= 2200:
+        return year
+    return None
 
 
 def index_members_by_uuid(members: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -344,6 +403,7 @@ def extract_primary_children(
                 "name": _member_name(member),
                 "birthday": birthday,
                 "mmdd": mmdd,
+                "birth_year": parse_birth_year(member),
                 "age": member.get("age", ""),
                 "role": "Child",
                 "class": primary_classes[0],
