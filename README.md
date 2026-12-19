@@ -4,6 +4,23 @@ Local Python tool that generates a birthday report for Primary children and thei
 
 **Unofficial tool — not endorsed by the Church.** Uses reverse-engineered internal LCR endpoints via [lcr-api-2](https://pypi.org/project/lcr-api-2/). Run locally only; do not upload membership data to cloud services.
 
+## Easiest way
+
+You do not need the terminal. Double-click a launcher in this folder:
+
+- On a Mac, double-click **Run Primary Birthdays.command**
+- On Windows, double-click **Run Primary Birthdays.bat**
+
+The first time you run it, the launcher sets up a private Python folder and installs what the report needs. If `.env` is missing, it copies the sample file for you.
+
+If `.env` still has the sample email, password, or ward unit number, the window tells you what to fill in and waits for a key press. Open `.env` in a text editor, replace those sample values with your Church Account email, password, and ward unit number, save the file, then double-click the launcher again. Your ward unit number is the number in parentheses next to your ward name on the LCR home page.
+
+When the report is ready, it opens in your browser. If something goes wrong, the window stays open until you press a key so you can read the message.
+
+Python 3.9 or newer and Google Chrome still need to be installed. The launcher shows a plain message if either one is missing. Your password stays in `.env` on this computer and is used only to sign in to LCR.
+
+The terminal commands below still work if you prefer them.
+
 ## Prerequisites
 
 - Python 3.9+ (3.10 or newer is fine; the python.org macOS installer of 3.9 also works)
